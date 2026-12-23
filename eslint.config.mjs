@@ -12,7 +12,16 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Deno edge functions, checked with `deno check` instead.
+    "supabase/**",
   ]),
+  {
+    rules: {
+      // Avatars and chat images are user uploads served from Supabase Storage
+      // (often as short-lived signed URLs); next/image optimization adds nothing.
+      "@next/next/no-img-element": "off",
+    },
+  },
 ]);
 
 export default eslintConfig;
