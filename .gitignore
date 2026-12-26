@@ -43,3 +43,6 @@ next-env.d.ts
 # supabase CLI state and local function secrets
 supabase/.temp/
 supabase/functions/.env
+
+# claude code personal settings (shared settings.json and skills stay tracked)
+.claude/settings.local.json
