@@ -16,7 +16,7 @@ import {
   startAttempt,
   submitAttempt,
 } from "@/lib/api/quiz";
-import { useAction } from "@/lib/hooks";
+import { useAction, useInvalidate } from "@/lib/hooks";
 import { qk } from "@/lib/queries";
 import type { Attempt, Question, Quiz } from "@/lib/types";
 import { cn, compareIso, fmtDateTime } from "@/lib/utils";
@@ -80,6 +80,7 @@ export default function QuizAttemptPage() {
 function AttemptForm({ session: { quiz, attempt, questions } }: { session: Session }) {
   const router = useRouter();
   const { pending, run } = useAction();
+  const invalidate = useInvalidate();
   const [responses, setResponses] = useState<Record<string, string>>({});
   const submittingRef = useRef(false);
 
@@ -91,8 +92,12 @@ function AttemptForm({ session: { quiz, attempt, questions } }: { session: Sessi
       await submitAttempt(attempt.id);
       return true;
     });
-    if (submitted) router.replace(`/quiz/${quiz.id}/result/${attempt.id}`);
-    else submittingRef.current = false;
+    if (submitted) {
+      // The review view only reveals answers after submitting, so a copy
+      // cached before this moment has them hidden.
+      await invalidate(qk.reviewQuestions(quiz.id));
+      router.replace(`/quiz/${quiz.id}/result/${attempt.id}`);
+    } else submittingRef.current = false;
   }
 
   const remaining = useCountdown(quiz, attempt, submit);

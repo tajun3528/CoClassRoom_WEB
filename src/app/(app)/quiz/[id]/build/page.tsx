@@ -43,6 +43,12 @@ export default function QuizBuilderPage() {
   const [editing, setEditing] = useState<Editing>(null);
   const [addingCriterion, setAddingCriterion] = useState(false);
 
+  // Grading and result screens read the questions through their own query.
+  const refreshQuestions = () => invalidate(qk.builderQuestions(quizId), qk.reviewQuestions(quizId));
+  // The classroom's quiz list shows each quiz's status and due date too.
+  const refreshQuiz = () =>
+    invalidate(qk.quiz(quizId), ...(quiz.data?.classroom_id ? [qk.quizzes(quiz.data.classroom_id)] : []));
+
   async function saveQuestion(draft: QuestionDraft) {
     const saved = await run(async () => {
       if (editing?.mode === "edit") await updateQuestion(editing.question.id, draft);
@@ -51,12 +57,12 @@ export default function QuizBuilderPage() {
     });
     if (!saved) return;
     setEditing(null);
-    void invalidate(qk.builderQuestions(quizId));
+    void refreshQuestions();
   }
 
   async function removeQuestion(id: string) {
     await run(() => deleteQuestion(id));
-    void invalidate(qk.builderQuestions(quizId));
+    void refreshQuestions();
   }
 
   async function removeCriterion(id: string) {
@@ -66,7 +72,7 @@ export default function QuizBuilderPage() {
 
   async function changeDueDate(dueAt: string | null) {
     await dueDate.run(() => setQuizDueDate(quizId, dueAt));
-    void invalidate(qk.quiz(quizId));
+    void refreshQuiz();
   }
 
   async function publishNow() {
@@ -80,7 +86,7 @@ export default function QuizBuilderPage() {
       return true;
     }, "Quiz published");
     if (!published) return;
-    void invalidate(qk.quiz(quizId));
+    void refreshQuiz();
     if (quiz.data.classroom_id) void notifyClassroom(quiz.data.classroom_id, "New quiz available", quiz.data.title);
   }
 

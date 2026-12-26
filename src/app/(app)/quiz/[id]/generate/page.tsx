@@ -67,7 +67,7 @@ export default function AiGeneratePage() {
       if (selfEval) await renameQuiz(quizId, topic.trim());
       return true;
     });
-    void invalidate(qk.builderQuestions(quizId), qk.quiz(quizId));
+    void invalidate(qk.builderQuestions(quizId), qk.reviewQuestions(quizId), qk.quiz(quizId));
     if (!done) return;
     if (selfEval) router.replace(`/quiz/${quizId}/attempt`);
     else if (window.history.length > 1) router.back();

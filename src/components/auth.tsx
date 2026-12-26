@@ -103,9 +103,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, [refresh, queryClient]);
 
-  const setProfile = useCallback((profile: Profile) => {
-    setState((current) => (current.status === "ready" ? { ...current, profile } : current));
-  }, []);
+  const setProfile = useCallback(
+    (profile: Profile) => {
+      setState((current) => (current.status === "ready" ? { ...current, profile } : current));
+      // The name and avatar also appear in member, team and chat lists.
+      void queryClient.invalidateQueries();
+    },
+    [queryClient],
+  );
 
   const signOut = useCallback(async () => {
     try {

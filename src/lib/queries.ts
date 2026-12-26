@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type QueryKey } from "@tanstack/react-query";
 import * as assignmentApi from "./api/assignment";
 import * as chatApi from "./api/chat";
 import * as classroomApi from "./api/classroom";
@@ -50,6 +50,43 @@ export const qk = {
   todos: ["todos"],
   oauthProviders: ["oauthProviders"],
 } as const;
+
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+
+/**
+ * How long each kind of data stays fresh. While it is fresh, a screen that
+ * mounts or a window that regains focus shows it without refetching. Edits
+ * made in this browser still refresh it at once through `useInvalidate`, so
+ * these times only bound how long other people's edits take to appear.
+ *
+ * Keys match by prefix, and a `staleTime` passed at a call site wins. Data not
+ * listed here refetches on every mount, like the Flutter app: chats,
+ * notifications, to-dos and the calendar, attempts, submissions and grades.
+ */
+export const freshness: ReadonlyArray<readonly [QueryKey, number]> = [
+  // Lists that teachers and classmates add to. Kept short so a new post, quiz
+  // or member shows up soon after the notification that announces it.
+  [["classrooms"], 30 * SECOND],
+  [["posts"], 30 * SECOND],
+  [["materials"], 30 * SECOND],
+  [["quizzes"], 30 * SECOND],
+  [["assignments"], 30 * SECOND],
+  [["assignment"], 30 * SECOND], // Students watch its due date, which teachers may extend.
+  [["teams"], 30 * SECOND],
+  [["students"], 30 * SECOND],
+  [["coTeachers"], 30 * SECOND],
+
+  // Details a teacher sets up once and rarely changes afterwards.
+  [["classroom"], 5 * MINUTE],
+  [["quiz"], 5 * MINUTE],
+  [["builderQuestions"], 5 * MINUTE],
+  [["reviewQuestions"], 5 * MINUTE],
+  [["rubrics"], 5 * MINUTE],
+
+  // Project configuration, which only changes on a redeploy.
+  [["oauthProviders"], Infinity],
+];
 
 /** How often chats poll for new messages, as in the Flutter app. */
 export const CHAT_POLL_MS = 3000;

@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { GraduationCap } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { freshness } from "@/lib/queries";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { AuthProvider } from "./auth";
 import { ToastProvider } from "./overlay";
@@ -22,16 +23,18 @@ function MissingConfig() {
 }
 
 export function Providers({ children }: { children: ReactNode }) {
-  const [queryClient] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          // Like the Flutter app's autoDispose providers: show what's cached,
-          // refetch whenever a screen mounts again.
-          queries: { staleTime: 0, retry: 1 },
-        },
-      }),
-  );
+  const [queryClient] = useState(() => {
+    const client = new QueryClient({
+      defaultOptions: {
+        // Like the Flutter app's autoDispose providers: show what's cached,
+        // refetch whenever a screen mounts again. Slow-changing data stays
+        // fresh for longer; see `freshness`.
+        queries: { staleTime: 0, retry: 1 },
+      },
+    });
+    for (const [queryKey, staleTime] of freshness) client.setQueryDefaults(queryKey, { staleTime });
+    return client;
+  });
 
   if (!isSupabaseConfigured) return <MissingConfig />;
 
