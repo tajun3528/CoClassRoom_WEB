@@ -62,6 +62,20 @@ async function getAccessToken(serviceAccount: { client_email: string; private_ke
   return tokenData.access_token as string;
 }
 
+// FCM's answer for a token that will never work again: the app was
+// uninstalled, the browser's site data was cleared or its permission revoked
+// (UNREGISTERED), or the token belongs to another Firebase project.
+function isDeadToken(errorBody: string): boolean {
+  try {
+    const details = JSON.parse(errorBody)?.error?.details ?? [];
+    return details.some((d: { errorCode?: string }) =>
+      d.errorCode === 'UNREGISTERED' || d.errorCode === 'SENDER_ID_MISMATCH'
+    );
+  } catch {
+    return false;
+  }
+}
+
 export default {
   // auth: 'user' verifies the caller's JWT (or answers 401 itself) and
   // handles CORS. ctx.supabase runs as the caller, so RLS applies.
@@ -149,6 +163,7 @@ export default {
 
     let sent = 0;
     const errors: string[] = [];
+    const deadTokens: string[] = [];
     for (const token of tokens) {
       try {
         const res = await fetch(
@@ -164,13 +179,27 @@ export default {
         if (res.ok) {
           sent++;
         } else {
-          errors.push(await res.text());
+          const errorBody = await res.text();
+          if (isDeadToken(errorBody)) deadTokens.push(token);
+          else errors.push(errorBody);
         }
       } catch (e) {
         errors.push(String(e));
       }
     }
 
-    return jsonResponse({ success: true, sent, total: tokens.length, errors: errors.slice(0, 3) });
+    // Web tokens go stale far more often than mobile ones; drop them so the
+    // roster's fan-out doesn't keep paying for them.
+    if (deadTokens.length > 0) {
+      await admin.from('device_tokens').delete().in('token', deadTokens);
+    }
+
+    return jsonResponse({
+      success: true,
+      sent,
+      total: tokens.length,
+      removed: deadTokens.length,
+      errors: errors.slice(0, 3),
+    });
   }),
 };

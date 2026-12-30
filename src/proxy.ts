@@ -50,5 +50,6 @@ function redirectKeepingCookies(request: NextRequest, pathname: string, from: Ne
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  // sw.js too: browsers refuse a service worker script behind a redirect.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|sw\\.js$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };

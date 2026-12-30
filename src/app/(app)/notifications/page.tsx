@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Bell } from "lucide-react";
 import { PageHeader } from "@/components/chrome";
+import { PushSettings } from "@/components/push";
 import { Avatar, ListItem, Page, QueryView } from "@/components/ui";
 import { listMyNotifications } from "@/lib/api/classroom";
 import { qk, useClassrooms } from "@/lib/queries";
@@ -17,6 +18,7 @@ export default function NotificationsPage() {
     <>
       <PageHeader title="Notifications" />
       <Page>
+        <PushSettings />
         <QueryView query={notifications}>
           {(list) =>
             list.length === 0 ? (

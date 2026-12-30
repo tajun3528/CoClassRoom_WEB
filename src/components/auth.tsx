@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createProfile, fetchProfile } from "@/lib/api/auth";
 import { UNIQUE_VIOLATION, errorCode, errorMessage } from "@/lib/api/core";
+import { releasePush } from "@/lib/push";
 import { supabase } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types";
 import { Button, CenteredSpinner } from "./ui";
@@ -113,6 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    await releasePush();
     try {
       await supabase().auth.signOut();
     } catch {

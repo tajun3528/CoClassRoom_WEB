@@ -105,7 +105,13 @@ export async function notifyClassroom(classroomId: string, title: string, body: 
     // Ignored: see above.
   }
   try {
-    await invokeFunction("send-push-notification", { classroomId, title, body });
+    // `url` is where a click on the notification opens (see public/sw.js).
+    await invokeFunction("send-push-notification", {
+      classroomId,
+      title,
+      body,
+      data: { url: `/classroom/${classroomId}` },
+    });
   } catch {
     // Ignored: push is optional (no devices, or Firebase not configured).
   }
