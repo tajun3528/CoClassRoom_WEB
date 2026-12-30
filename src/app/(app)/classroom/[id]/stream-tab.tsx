@@ -50,7 +50,7 @@ export function StreamTab({ classroomId, canPost }: { classroomId: string; canPo
           <ClassBanner
             classroom={classroom.data}
             variant="hero"
-            className="mt-3 flex min-h-44 flex-col rounded-xl shadow-sm sm:mt-5 sm:min-h-56"
+            className="mt-3 mb-3 flex min-h-44 flex-col rounded-xl shadow-sm sm:mt-5 sm:min-h-56"
           >
             <div className="flex flex-1 flex-col items-start justify-between gap-4 p-4 sm:p-6">
               {/* Top left, where no drawing is: the drawings fill the right side. */}
@@ -93,7 +93,7 @@ export function StreamTab({ classroomId, canPost }: { classroomId: string; canPo
         )}
 
         {canPost && (
-          <form onSubmit={submit} className="flex items-center gap-3 py-3">
+          <form onSubmit={submit} className="flex items-center gap-3 pb-3">
             <Avatar name={profile.name} color={color} solid />
             <textarea
               aria-label="Share something with your class"
