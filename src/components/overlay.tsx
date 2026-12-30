@@ -12,6 +12,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { Button, IconButton } from "./ui";
 
@@ -19,6 +20,10 @@ import { Button, IconButton } from "./ui";
  * A modal dialog on the native `<dialog>` element, which brings focus
  * trapping, Escape to close and an inert background. Render it only while it
  * should be open; it opens on mount, so its form state starts fresh each time.
+ *
+ * It renders at the end of <body>, so a modal opened from inside a page's form
+ * (like the due date picker in the assignment editor) never nests one <form>
+ * in another: the browser would then submit natively and reload the page.
  */
 export function Modal({
   title,
@@ -42,10 +47,13 @@ export function Modal({
     return () => dialog?.close();
   }, []);
 
-  return (
+  return createPortal(
     <dialog
       ref={ref}
       aria-labelledby={titleId}
+      // React still bubbles events out of a portal to the components that
+      // rendered it: keep a modal's form submit from also submitting theirs.
+      onSubmit={(e) => e.stopPropagation()}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
@@ -67,7 +75,8 @@ export function Modal({
         </h2>
         {children}
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }
 
