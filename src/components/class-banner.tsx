@@ -1,13 +1,24 @@
 import { useId, type ReactNode } from "react";
-import type { Classroom } from "@/lib/types";
-import { bannerGradient, classColorFor, cn, darken } from "@/lib/utils";
+import type { BannerTheme, Classroom } from "@/lib/types";
+import { bannerGradient, classroomColor, cn, darken } from "@/lib/utils";
 
 /**
  * Illustrated class banners: the class color as a gradient, soft background
- * circles, and a drawing that matches the subject, picked from the title or
- * subject (English and Bangla words both work).
+ * circles, and a drawing. Teachers can pick both; otherwise the drawing
+ * matches the subject, picked from the title or subject (English and Bangla
+ * words both work).
  */
-export type BannerTheme = "science" | "math" | "language" | "computer" | "social" | "arts" | "general";
+
+/** Every drawing, in the order the Customize dialog lists them. */
+export const bannerThemes: { value: BannerTheme; label: string }[] = [
+  { value: "science", label: "Science" },
+  { value: "math", label: "Math" },
+  { value: "language", label: "Languages" },
+  { value: "computer", label: "Computers" },
+  { value: "social", label: "Social studies" },
+  { value: "arts", label: "Arts & music" },
+  { value: "general", label: "Sky" },
+];
 
 // First match wins, so "Computer Science" is computer and "Social Science" social.
 const themeWords: [BannerTheme, RegExp][] = [
@@ -35,14 +46,14 @@ export function ClassBanner({
   className,
   children,
 }: {
-  classroom: Pick<Classroom, "id" | "title" | "subject">;
+  classroom: Pick<Classroom, "id" | "title" | "subject" | "banner_theme" | "banner_color">;
   /** `card` shows just the main drawing; `hero` adds the smaller ones on screens 768px and up. */
   variant: "card" | "hero";
   className?: string;
   children?: ReactNode;
 }) {
-  const color = classColorFor(classroom.id);
-  const theme = bannerThemeFor(classroom);
+  const color = classroomColor(classroom);
+  const theme = classroom.banner_theme ?? bannerThemeFor(classroom);
   return (
     <div className={cn("relative isolate overflow-hidden", className)} style={{ background: bannerGradient(color) }}>
       <svg

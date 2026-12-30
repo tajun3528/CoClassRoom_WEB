@@ -1,11 +1,12 @@
 "use client";
 
-import { useQuery, type QueryKey } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import * as assignmentApi from "./api/assignment";
 import * as chatApi from "./api/chat";
 import * as classroomApi from "./api/classroom";
 import * as quizApi from "./api/quiz";
 import * as teamApi from "./api/team";
+import type { Classroom } from "./types";
 
 /** Query keys, one per Flutter provider, so screens can invalidate each other's data. */
 export const qk = {
@@ -96,8 +97,15 @@ export const CHAT_POLL_MS = 3000;
 export const useClassrooms = () =>
   useQuery({ queryKey: qk.classrooms, queryFn: classroomApi.listMyClassrooms });
 
-export const useClassroom = (id: string) =>
-  useQuery({ queryKey: qk.classroom(id), queryFn: () => classroomApi.getClassroom(id) });
+export function useClassroom(id: string) {
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: qk.classroom(id),
+    queryFn: () => classroomApi.getClassroom(id),
+    // Coming from the home screen, show its copy at once instead of a blank banner.
+    placeholderData: () => client.getQueryData<Classroom[]>(qk.classrooms)?.find((c) => c.id === id),
+  });
+}
 
 export const useCoTeachers = (classroomId: string) =>
   useQuery({ queryKey: qk.coTeachers(classroomId), queryFn: () => classroomApi.listCoTeachers(classroomId) });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { KeyRound, QrCode, Send, User } from "lucide-react";
+import { KeyRound, Palette, QrCode, Send, User } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useSession } from "@/components/auth";
 import { ClassBanner } from "@/components/class-banner";
@@ -10,14 +10,16 @@ import { Avatar, Card, IconButton, QueryView, Spinner } from "@/components/ui";
 import { createPost, listPosts, notifyClassroom } from "@/lib/api/classroom";
 import { useAction, useInvalidate } from "@/lib/hooks";
 import { qk, useClassroom } from "@/lib/queries";
-import { classColorFor, fmtDateTime } from "@/lib/utils";
+import { classColorFor, classroomColor, fmtDateTime } from "@/lib/utils";
+import { CustomizeBannerModal } from "./customize-banner";
 
 export function StreamTab({ classroomId, canPost }: { classroomId: string; canPost: boolean }) {
-  const { profile } = useSession();
+  const { profile, isTeacher } = useSession();
   const classroom = useClassroom(classroomId);
   const posts = useQuery({ queryKey: qk.posts(classroomId), queryFn: () => listPosts(classroomId) });
-  const color = classColorFor(classroomId);
+  const color = classroom.data ? classroomColor(classroom.data) : classColorFor(classroomId);
   const [showQr, setShowQr] = useState(false);
+  const [customizing, setCustomizing] = useState(false);
   const [draft, setDraft] = useState("");
   const invalidate = useInvalidate();
   const { pending, run } = useAction();
@@ -51,18 +53,30 @@ export function StreamTab({ classroomId, canPost }: { classroomId: string; canPo
             className="mt-3 flex min-h-44 flex-col rounded-xl shadow-sm sm:mt-5 sm:min-h-56"
           >
             <div className="flex flex-1 flex-col items-start justify-between gap-4 p-4 sm:p-6">
-              {isOwner && joinCode ? (
-                <div className="flex items-center gap-1.5 rounded-full bg-black/20 py-1 pr-1 pl-3 text-sm text-white backdrop-blur-sm">
-                  <KeyRound className="size-4" aria-hidden />
-                  <span className="max-sm:sr-only">Class code:</span>
-                  <span className="font-semibold tracking-wide">{joinCode}</span>
-                  <IconButton label="Show QR code" tone="light" className="size-7" onClick={() => setShowQr(true)}>
-                    <QrCode className="size-4" />
-                  </IconButton>
-                </div>
-              ) : (
-                <span />
-              )}
+              {/* Top left, where no drawing is: the drawings fill the right side. */}
+              <div className="flex flex-wrap items-center gap-2">
+                {isOwner && joinCode && (
+                  <div className="flex items-center gap-1.5 rounded-full bg-black/20 py-1 pr-1 pl-3 text-sm text-white backdrop-blur-sm">
+                    <KeyRound className="size-4" aria-hidden />
+                    <span className="max-sm:sr-only">Class code:</span>
+                    <span className="font-semibold tracking-wide">{joinCode}</span>
+                    <IconButton label="Show QR code" tone="light" className="size-7" onClick={() => setShowQr(true)}>
+                      <QrCode className="size-4" />
+                    </IconButton>
+                  </div>
+                )}
+                {/* Only the class's teachers can open a classroom as a teacher. */}
+                {isTeacher && (
+                  <button
+                    type="button"
+                    onClick={() => setCustomizing(true)}
+                    className="flex h-9 items-center gap-1.5 rounded-full bg-black/20 px-2.5 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-black/30 focus-visible:outline-2 focus-visible:outline-white sm:px-3.5"
+                  >
+                    <Palette className="size-4" aria-hidden />
+                    <span className="max-sm:sr-only">Customize</span>
+                  </button>
+                )}
+              </div>
               {/* Narrower from 768px up, where the smaller drawings sit above the main one. */}
               <div className="max-w-[58%] md:max-w-[50%]">
                 <p className="line-clamp-2 text-[26px] leading-tight font-semibold text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.25)] sm:text-4xl">
@@ -120,6 +134,9 @@ export function StreamTab({ classroomId, canPost }: { classroomId: string; canPo
         </QueryView>
       </div>
 
+      {customizing && classroom.data && (
+        <CustomizeBannerModal classroom={classroom.data} onClose={() => setCustomizing(false)} />
+      )}
       {showQr && joinCode && classroom.data && (
         <JoinCodeQrModal title={classroom.data.title} joinCode={joinCode} onClose={() => setShowQr(false)} />
       )}

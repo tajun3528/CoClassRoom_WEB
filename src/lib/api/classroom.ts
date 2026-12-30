@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase/client";
 import type {
+  BannerTheme,
   Classroom,
   ClassroomMaterial,
   ClassroomNotification,
@@ -41,6 +42,15 @@ export async function teacherProfiles(teacherIds: string[]): Promise<Pick<Profil
     Profile,
     "id" | "name" | "avatar_url"
   >[];
+}
+
+/** Sets the banner's drawing and color; null puts either back to automatic. Any of the class's teachers may. */
+export async function setClassroomBanner(
+  classroomId: string,
+  theme: BannerTheme | null,
+  color: string | null,
+): Promise<Classroom> {
+  return rpc<Classroom>("set_classroom_banner", { p_classroom_id: classroomId, p_theme: theme, p_color: color });
 }
 
 export async function getClassroom(id: string): Promise<Classroom> {

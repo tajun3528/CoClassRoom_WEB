@@ -21,7 +21,7 @@ import { createQuiz } from "@/lib/api/quiz";
 import { createTeam } from "@/lib/api/team";
 import { useAction, useInvalidate } from "@/lib/hooks";
 import { qk, useClassroom } from "@/lib/queries";
-import { classColorFor } from "@/lib/utils";
+import { classColorFor, classroomColor } from "@/lib/utils";
 import { ClassroomChatTab } from "./chat-tab";
 import { ClassworkTab } from "./classwork-tab";
 import { MaterialsTab } from "./materials-tab";
@@ -55,7 +55,7 @@ export function ClassroomScreen() {
     enabled: !isTeacher,
   });
   const canPost = isTeacher || isCr.data === true;
-  const color = classColorFor(id);
+  const color = classroom.data ? classroomColor(classroom.data) : classColorFor(id);
   const [dialog, setDialog] = useState<Dialog>(null);
   const invalidate = useInvalidate();
   const toast = useToast();

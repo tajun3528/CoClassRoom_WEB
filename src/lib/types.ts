@@ -16,6 +16,9 @@ export interface Profile {
   bio: string | null;
 }
 
+/** The drawings a class banner can show. */
+export type BannerTheme = "science" | "math" | "language" | "computer" | "social" | "arts" | "general";
+
 export interface Classroom {
   id: string;
   title: string;
@@ -23,6 +26,10 @@ export interface Classroom {
   teacher_id: string;
   join_code: string | null;
   created_at: string;
+  /** Picked by a teacher; null means chosen from the title and subject. */
+  banner_theme: BannerTheme | null;
+  /** `#RRGGBB` picked by a teacher; null means `classColorFor(id)`. */
+  banner_color: string | null;
 }
 
 export interface ClassroomPost {

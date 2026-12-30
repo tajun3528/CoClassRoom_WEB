@@ -1,17 +1,17 @@
 import { format } from "date-fns";
-import type { DueClasswork, QuestionType } from "./types";
+import type { Classroom, DueClasswork, QuestionType } from "./types";
 
 /** The hues Classroom cycles through for class banners (see app_theme.dart). */
-export const classroomCardColors = [
-  "#1E8E3E", // green
-  "#1967D2", // blue
-  "#C5221F", // red
-  "#E37400", // orange
-  "#9334E6", // purple
-  "#12B5CB", // cyan
-  "#D01884", // pink
-  "#3F5AA6", // indigo
-];
+export const classroomColors = [
+  { name: "Green", hex: "#1E8E3E" },
+  { name: "Blue", hex: "#1967D2" },
+  { name: "Red", hex: "#C5221F" },
+  { name: "Orange", hex: "#E37400" },
+  { name: "Purple", hex: "#9334E6" },
+  { name: "Cyan", hex: "#12B5CB" },
+  { name: "Pink", hex: "#D01884" },
+  { name: "Indigo", hex: "#3F5AA6" },
+] as const;
 
 /** A stable accent color for any id, so the same class always gets the same color. */
 export function classColorFor(id: string): string {
@@ -19,7 +19,12 @@ export function classColorFor(id: string): string {
   for (let i = 0; i < id.length; i++) {
     hash = (hash * 31 + id.charCodeAt(i)) | 0;
   }
-  return classroomCardColors[Math.abs(hash) % classroomCardColors.length];
+  return classroomColors[Math.abs(hash) % classroomColors.length].hex;
+}
+
+/** A class's color: the one its teachers picked, else its automatic one. */
+export function classroomColor(classroom: Pick<Classroom, "id" | "banner_color">): string {
+  return classroom.banner_color ?? classColorFor(classroom.id);
 }
 
 /** `#RRGGBB` at the given opacity, as `#RRGGBBAA`. */
