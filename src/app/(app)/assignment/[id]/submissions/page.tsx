@@ -61,7 +61,7 @@ export default function AssignmentGradingPage() {
         <GradeModal
           title={grading.studentName}
           textResponse={grading.submission.text_response}
-          attachmentLabel="Open attachment"
+          attachmentLabel={grading.submission.file_name ?? "Open attachment"}
           onOpenAttachment={
             grading.submission.file_key
               ? () => void openFile(() => getSubmissionDownloadUrl(grading.submission.file_key!))

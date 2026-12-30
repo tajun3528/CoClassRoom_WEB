@@ -66,8 +66,10 @@ export function isOverdue(iso: string | null): boolean {
 }
 
 /**
- * The original file name from a storage key like `classroom/1712345678_notes.pdf`:
- * drops the folder and the `millis_` prefix added at upload time.
+ * The file name in a storage key like `classroom/1712345678_notes.pdf`: drops
+ * the folder and the `millis_` prefix added at upload time. Keys turn spaces
+ * and other characters Storage rejects into underscores, so show a stored
+ * `file_name` when there is one and use this only as the fallback.
  */
 export function filenameOf(fileKey: string): string {
   const name = fileKey.slice(fileKey.lastIndexOf("/") + 1);

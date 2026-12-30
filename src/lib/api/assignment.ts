@@ -86,6 +86,7 @@ export async function submitAssignment(input: {
   studentId: string;
   textResponse: string | null;
   fileKey: string | null;
+  fileName: string | null;
 }): Promise<void> {
   unwrap(
     await supabase()
@@ -97,6 +98,7 @@ export async function submitAssignment(input: {
           text_response: input.textResponse,
           file_url: input.fileKey,
           file_key: input.fileKey,
+          file_name: input.fileName,
           submitted_at: nowIso(),
         },
       ]),
@@ -105,7 +107,7 @@ export async function submitAssignment(input: {
 
 export async function updateSubmission(
   id: string,
-  input: { textResponse: string | null; fileKey: string | null },
+  input: { textResponse: string | null; fileKey: string | null; fileName: string | null },
 ): Promise<void> {
   unwrap(
     await supabase()
@@ -114,6 +116,7 @@ export async function updateSubmission(
         text_response: input.textResponse,
         file_url: input.fileKey,
         file_key: input.fileKey,
+        file_name: input.fileName,
         submitted_at: nowIso(),
       })
       .eq("id", id),

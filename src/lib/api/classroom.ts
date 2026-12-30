@@ -138,7 +138,9 @@ export async function uploadMaterial(classroomId: string, uploadedBy: string, fi
   return single(
     await supabase()
       .from("materials")
-      .insert([{ classroom_id: classroomId, uploaded_by: uploadedBy, file_key: fileKey, file_url: fileKey }])
+      .insert([
+        { classroom_id: classroomId, uploaded_by: uploadedBy, file_key: fileKey, file_url: fileKey, file_name: file.name },
+      ])
       .select(),
     "Could not save the material.",
   );

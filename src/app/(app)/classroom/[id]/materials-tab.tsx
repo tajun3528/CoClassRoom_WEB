@@ -35,7 +35,7 @@ export function MaterialsTab({ classroomId, canUpload }: { classroomId: string; 
                 <ListItem
                   onClick={() => void openFile(() => getMaterialDownloadUrl(m.file_key))}
                   leading={<FileText className="size-6 text-ink-muted" aria-hidden />}
-                  title={filenameOf(m.file_key)}
+                  title={m.file_name ?? filenameOf(m.file_key)}
                   subtitle={fmtDate(m.created_at)}
                   trailing={
                     isTeacher && (

@@ -87,10 +87,17 @@ function MyWork({ assignment }: { assignment: Assignment }) {
       const fileKey = file
         ? await uploadSubmissionFile(assignment.id, profile.id, file)
         : (existing?.file_key ?? null);
+      const fileName = file ? file.name : (existing?.file_name ?? null);
       if (existing) {
-        await updateSubmission(existing.id, { textResponse: text, fileKey });
+        await updateSubmission(existing.id, { textResponse: text, fileKey, fileName });
       } else {
-        await submitAssignment({ assignmentId: assignment.id, studentId: profile.id, textResponse: text, fileKey });
+        await submitAssignment({
+          assignmentId: assignment.id,
+          studentId: profile.id,
+          textResponse: text,
+          fileKey,
+          fileName,
+        });
       }
       await invalidate(key);
       setEditing(false);
@@ -108,7 +115,7 @@ function MyWork({ assignment }: { assignment: Assignment }) {
         heading="Your work"
         placeholder="Write your response..."
         initialText={existing?.text_response ?? ""}
-        existingFileName={existing?.file_key ? filenameOf(existing.file_key) : null}
+        existingFileName={existing?.file_key ? (existing.file_name ?? filenameOf(existing.file_key)) : null}
         isResubmit={existing != null}
         onSubmit={turnIn}
         onCancel={existing ? () => setEditing(false) : undefined}
@@ -121,7 +128,7 @@ function MyWork({ assignment }: { assignment: Assignment }) {
       grade={existing.grade}
       points={assignment.points}
       textResponse={existing.text_response}
-      attachmentLabel="Attachment"
+      attachmentLabel={existing.file_name ?? "Attachment"}
       onOpenAttachment={
         existing.file_key ? () => void openFile(() => getSubmissionDownloadUrl(existing.file_key!)) : undefined
       }

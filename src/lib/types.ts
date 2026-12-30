@@ -40,6 +40,8 @@ export interface ClassroomMaterial {
   uploaded_by: string;
   file_url: string;
   file_key: string;
+  /** As uploaded; null for files from before it was stored (see `filenameOf`). */
+  file_name: string | null;
   extracted_text: string | null;
   created_at: string;
 }
@@ -151,6 +153,8 @@ export interface AssignmentSubmission {
   text_response: string | null;
   file_url: string | null;
   file_key: string | null;
+  /** As uploaded; null for files from before it was stored. */
+  file_name: string | null;
   submitted_at: string | null;
   grade: number | null;
   feedback: string | null;
