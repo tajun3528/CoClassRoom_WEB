@@ -2,30 +2,20 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useSession } from "@/components/auth";
 import { PageHeader } from "@/components/chrome";
 import { Card, Fab, FabArea, ListItem, Page, QueryView } from "@/components/ui";
-import { createSelfEvalQuiz, getTopicStats, listSelfEvalQuizzes } from "@/lib/api/quiz";
-import { useAction } from "@/lib/hooks";
+import { getTopicStats, listSelfEvalQuizzes } from "@/lib/api/quiz";
 import { qk } from "@/lib/queries";
 import type { TopicStat } from "@/lib/types";
 
 export default function SelfEvalPage() {
   const { profile } = useSession();
-  const router = useRouter();
   const stats = useQuery({ queryKey: qk.topicStats, queryFn: getTopicStats });
   const quizzes = useQuery({
     queryKey: qk.selfEvalQuizzes(profile.id),
     queryFn: () => listSelfEvalQuizzes(profile.id),
   });
-  const { pending, run } = useAction();
-
-  async function newSelfQuiz() {
-    const quiz = await run(() => createSelfEvalQuiz(profile.id, "Self-Evaluation"));
-    if (quiz) router.push(`/quiz/${quiz.id}/generate?selfEval=true`);
-  }
-
   return (
     <>
       <PageHeader title="Self-Evaluation" />
@@ -71,7 +61,7 @@ export default function SelfEvalPage() {
         </section>
       </Page>
       <FabArea>
-        <Fab icon={<Plus className="size-5" />} disabled={pending} onClick={() => void newSelfQuiz()}>
+        <Fab icon={<Plus className="size-5" />} href="/self-eval/new">
           New self-quiz
         </Fab>
       </FabArea>

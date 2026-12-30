@@ -55,15 +55,27 @@ export async function setQuizDueDate(id: string, dueAt: string | null): Promise<
   unwrap(await supabase().from("quizzes").update({ due_at: dueAt }).eq("id", id));
 }
 
-/** A practice quiz that belongs to the student alone, not to any classroom. */
-export async function createSelfEvalQuiz(creatorId: string, title: string): Promise<Quiz> {
-  return single(
+/**
+ * A practice quiz that belongs to the student alone, not to any classroom.
+ * It's only created once its questions exist, and it never stays behind
+ * without them: abandoned or failed generations used to leave empty quizzes
+ * in the student's list.
+ */
+export async function createSelfEvalQuiz(creatorId: string, title: string, drafts: QuestionDraft[]): Promise<Quiz> {
+  const quiz = single<Quiz>(
     await supabase()
       .from("quizzes")
       .insert([{ creator_id: creatorId, title, mode: "self_eval", source: "manual" }])
       .select(),
     "Could not create the quiz.",
   );
+  try {
+    await addQuestions(quiz.id, drafts, 0);
+  } catch (e) {
+    await supabase().from("quizzes").delete().eq("id", quiz.id);
+    throw e;
+  }
+  return quiz;
 }
 
 export async function listSelfEvalQuizzes(creatorId: string): Promise<Quiz[]> {
@@ -75,10 +87,6 @@ export async function listSelfEvalQuizzes(creatorId: string): Promise<Quiz[]> {
       .eq("mode", "self_eval")
       .order("created_at", { ascending: false }),
   ) as Quiz[];
-}
-
-export async function renameQuiz(id: string, title: string): Promise<void> {
-  unwrap(await supabase().from("quizzes").update({ title }).eq("id", id));
 }
 
 export async function getTopicStats(): Promise<TopicStat[]> {
@@ -108,6 +116,15 @@ function questionValues(draft: QuestionDraft) {
   };
 }
 
+/** Adds questions in one insert, so either all of them are saved or none. */
+export async function addQuestions(quizId: string, drafts: QuestionDraft[], firstOrderIndex: number): Promise<void> {
+  unwrap(
+    await supabase()
+      .from("questions")
+      .insert(drafts.map((draft, i) => ({ quiz_id: quizId, ...questionValues(draft), order_index: firstOrderIndex + i }))),
+  );
+}
+
 export async function addQuestion(quizId: string, draft: QuestionDraft, orderIndex: number): Promise<Question> {
   return single(
     await supabase()
@@ -131,7 +148,8 @@ export async function deleteQuestion(id: string): Promise<void> {
 
 /** Asks the AI function for draft questions. Nothing is saved until the user accepts them. */
 export async function generateQuestions(input: {
-  quizId: string;
+  /** Only recorded with the usage log; a new self-eval quiz has none yet. */
+  quizId?: string;
   topic: string;
   count: number;
   difficulty: string;
