@@ -11,6 +11,7 @@ import * as teamApi from "./api/team";
 export const qk = {
   classrooms: ["classrooms"],
   classroom: (id: string) => ["classroom", id],
+  teacherProfiles: (teacherIds: string[]) => ["teacherProfiles", ...teacherIds],
   posts: (classroomId: string) => ["posts", classroomId],
   materials: (classroomId: string) => ["materials", classroomId],
   coTeachers: (classroomId: string) => ["coTeachers", classroomId],
@@ -79,6 +80,7 @@ export const freshness: ReadonlyArray<readonly [QueryKey, number]> = [
 
   // Details a teacher sets up once and rarely changes afterwards.
   [["classroom"], 5 * MINUTE],
+  [["teacherProfiles"], 5 * MINUTE],
   [["quiz"], 5 * MINUTE],
   [["builderQuestions"], 5 * MINUTE],
   [["reviewQuestions"], 5 * MINUTE],

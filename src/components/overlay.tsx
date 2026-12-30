@@ -240,14 +240,21 @@ export function Tabs<T extends string>({
   value,
   onChange,
   label,
+  color,
 }: {
   tabs: { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
   label: string;
+  /** The selected tab's color; the brand green when not given. */
+  color?: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="flex overflow-x-auto border-b border-line bg-white px-2">
+    <div
+      role="tablist"
+      aria-label={label}
+      className="flex overflow-x-auto border-b border-line bg-white px-2 [scrollbar-width:none]"
+    >
       {tabs.map((tab) => {
         const selected = tab.value === value;
         return (
@@ -261,9 +268,15 @@ export function Tabs<T extends string>({
               "relative shrink-0 px-4 py-3.5 text-sm font-medium transition-colors",
               selected ? "text-brand" : "text-ink-muted hover:text-ink",
             )}
+            style={selected && color ? { color } : undefined}
           >
             {tab.label}
-            {selected && <span className="absolute inset-x-2 bottom-0 h-[3px] rounded-t bg-brand" />}
+            {selected && (
+              <span
+                className="absolute inset-x-2 bottom-0 h-[3px] rounded-t bg-brand"
+                style={color ? { backgroundColor: color } : undefined}
+              />
+            )}
           </button>
         );
       })}

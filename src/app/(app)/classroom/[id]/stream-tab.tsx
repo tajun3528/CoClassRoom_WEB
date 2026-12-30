@@ -4,12 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { KeyRound, QrCode, Send, User } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useSession } from "@/components/auth";
+import { ClassBanner } from "@/components/class-banner";
 import { JoinCodeQrModal } from "@/components/join-code-qr";
 import { Avatar, Card, IconButton, QueryView, Spinner } from "@/components/ui";
 import { createPost, listPosts, notifyClassroom } from "@/lib/api/classroom";
 import { useAction, useInvalidate } from "@/lib/hooks";
 import { qk, useClassroom } from "@/lib/queries";
-import { classColorFor, fmtDateTime, withAlpha } from "@/lib/utils";
+import { classColorFor, fmtDateTime } from "@/lib/utils";
 
 export function StreamTab({ classroomId, canPost }: { classroomId: string; canPost: boolean }) {
   const { profile } = useSession();
@@ -42,20 +43,41 @@ export function StreamTab({ classroomId, canPost }: { classroomId: string; canPo
 
   return (
     <div>
-      {isOwner && joinCode && (
-        <div
-          className="flex items-center justify-center gap-2 p-2 font-semibold"
-          style={{ backgroundColor: withAlpha(color, 0.08), color }}
-        >
-          <KeyRound className="size-4" aria-hidden />
-          Class code: {joinCode}
-          <IconButton label="Show QR code" className="size-8" style={{ color }} onClick={() => setShowQr(true)}>
-            <QrCode className="size-4" />
-          </IconButton>
-        </div>
-      )}
-
       <div className="mx-auto max-w-3xl px-3 pb-28">
+        {classroom.data && (
+          <ClassBanner
+            classroom={classroom.data}
+            variant="hero"
+            className="mt-3 flex min-h-44 flex-col rounded-xl shadow-sm sm:mt-5 sm:min-h-56"
+          >
+            <div className="flex flex-1 flex-col items-start justify-between gap-4 p-4 sm:p-6">
+              {isOwner && joinCode ? (
+                <div className="flex items-center gap-1.5 rounded-full bg-black/20 py-1 pr-1 pl-3 text-sm text-white backdrop-blur-sm">
+                  <KeyRound className="size-4" aria-hidden />
+                  <span className="max-sm:sr-only">Class code:</span>
+                  <span className="font-semibold tracking-wide">{joinCode}</span>
+                  <IconButton label="Show QR code" tone="light" className="size-7" onClick={() => setShowQr(true)}>
+                    <QrCode className="size-4" />
+                  </IconButton>
+                </div>
+              ) : (
+                <span />
+              )}
+              {/* Narrower from 768px up, where the smaller drawings sit above the main one. */}
+              <div className="max-w-[58%] md:max-w-[50%]">
+                <p className="line-clamp-2 text-[26px] leading-tight font-semibold text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.25)] sm:text-4xl">
+                  {classroom.data.title}
+                </p>
+                {classroom.data.subject && (
+                  <p className="mt-1 truncate text-base text-white/90 [text-shadow:0_1px_2px_rgb(0_0_0/0.25)] sm:text-lg">
+                    {classroom.data.subject}
+                  </p>
+                )}
+              </div>
+            </div>
+          </ClassBanner>
+        )}
+
         {canPost && (
           <form onSubmit={submit} className="flex items-center gap-3 py-3">
             <Avatar name={profile.name} color={color} solid />

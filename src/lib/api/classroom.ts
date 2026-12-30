@@ -34,6 +34,15 @@ export async function listMyClassrooms(): Promise<Classroom[]> {
   ) as Classroom[];
 }
 
+/** Name and photo of the given teachers, for the home screen's class cards. */
+export async function teacherProfiles(teacherIds: string[]): Promise<Pick<Profile, "id" | "name" | "avatar_url">[]> {
+  if (teacherIds.length === 0) return [];
+  return unwrap(await supabase().from("profiles").select("id, name, avatar_url").in("id", teacherIds)) as Pick<
+    Profile,
+    "id" | "name" | "avatar_url"
+  >[];
+}
+
 export async function getClassroom(id: string): Promise<Classroom> {
   return single(await supabase().from("classrooms").select("*").eq("id", id).limit(1), "Classroom not found.");
 }

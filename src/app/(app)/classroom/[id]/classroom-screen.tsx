@@ -21,7 +21,7 @@ import { createQuiz } from "@/lib/api/quiz";
 import { createTeam } from "@/lib/api/team";
 import { useAction, useInvalidate } from "@/lib/hooks";
 import { qk, useClassroom } from "@/lib/queries";
-import { bannerGradient, classColorFor } from "@/lib/utils";
+import { classColorFor } from "@/lib/utils";
 import { ClassroomChatTab } from "./chat-tab";
 import { ClassworkTab } from "./classwork-tab";
 import { MaterialsTab } from "./materials-tab";
@@ -101,16 +101,17 @@ export function ClassroomScreen() {
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="shrink-0">
-        <div className="flex items-start gap-2 px-2 pt-2 pb-5 sm:px-4" style={{ background: bannerGradient(color) }}>
-          <BackButton tone="light" />
-          <div className="min-w-0 flex-1 pt-1.5">
-            <h1 className="truncate text-2xl font-semibold text-white">{classroom.data?.title ?? ""}</h1>
-            {classroom.data?.subject && <p className="truncate text-sm text-white/70">{classroom.data.subject}</p>}
+      {/* The illustrated banner is at the top of the Stream tab, as in Google Classroom. */}
+      <header className="shrink-0 bg-white">
+        <div className="flex h-16 items-center gap-2 px-2 sm:px-4">
+          <BackButton />
+          <div className="min-w-0 flex-1 pl-1">
+            <h1 className="truncate text-xl leading-tight font-medium text-ink">{classroom.data?.title ?? ""}</h1>
+            {classroom.data?.subject && <p className="truncate text-xs text-ink-muted">{classroom.data.subject}</p>}
           </div>
-          {classroom.data && <Menu items={menuItems} tone="light" label="Classroom options" />}
+          {classroom.data && <Menu items={menuItems} label="Classroom options" />}
         </div>
-        <Tabs tabs={[...tabs]} value={tab} onChange={selectTab} label="Classroom sections" />
+        <Tabs tabs={[...tabs]} value={tab} onChange={selectTab} label="Classroom sections" color={color} />
       </header>
 
       <div className={tab === "chat" ? "flex min-h-0 flex-1 flex-col" : "min-h-0 flex-1 overflow-y-auto"}>
