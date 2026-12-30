@@ -6,6 +6,7 @@ import {
   use,
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type FormEvent,
@@ -32,6 +33,8 @@ export function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const pressedBackdrop = useRef(false);
+  // Names the dialog after its title, so screen readers announce it on open.
+  const titleId = useId();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -42,6 +45,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
+      aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
@@ -58,7 +62,9 @@ export function Modal({
       )}
     >
       <div className="p-6">
-        <h2 className="mb-5 text-2xl font-normal">{title}</h2>
+        <h2 id={titleId} className="mb-5 text-2xl font-normal">
+          {title}
+        </h2>
         {children}
       </div>
     </dialog>
